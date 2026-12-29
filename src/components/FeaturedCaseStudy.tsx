@@ -4,6 +4,7 @@ import { ArrowUpRight, SlidersHorizontal } from 'lucide-react';
 import type { MapProject, PlateStyle } from '../types/portfolio';
 import { useStudio } from '../context/StudioContext';
 import { CartographicPlate } from './CartographicPlate';
+import { SectionAmbientCanvas } from './SectionAmbientCanvas';
 
 interface FeaturedCaseStudyProps {
   project: MapProject;
@@ -28,9 +29,10 @@ export function FeaturedCaseStudy({ project, onInspect }: FeaturedCaseStudyProps
   return (
     <section
       aria-label={t.caseStudy.title}
-      className="relative border-t border-[var(--border-subtle)] bg-[var(--bg-alt)] py-24 lg:py-32"
+      className="relative overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-alt)] py-24 lg:py-32"
     >
-      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+      <SectionAmbientCanvas variant="contours" />
+      <div className="relative z-10 mx-auto max-w-[1280px] px-6 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}

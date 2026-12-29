@@ -193,12 +193,14 @@ export function GeospatialShowreel({ onAddVideo }: { onAddVideo?: () => void }) 
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
       width = rect.width;
       height = rect.height;
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
     };
 
     const drawSatellite = (t: number, pal: typeof paletteRef.current) => {
@@ -631,9 +633,17 @@ export function GeospatialShowreel({ onAddVideo }: { onAddVideo?: () => void }) 
   return (
     <section
       aria-label={t.showreel.title}
-      className="relative border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 lg:py-28"
+      className="relative overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+      <div
+        aria-hidden="true"
+        className="animate-aurora pointer-events-none absolute left-1/2 top-1/2 h-[540px] w-[820px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[130px]"
+        style={{
+          background:
+            'radial-gradient(ellipse, rgba(var(--accent-rgb), 0.16) 0%, rgba(var(--accent2-rgb), 0.08) 45%, transparent 72%)',
+        }}
+      />
+      <div className="relative z-10 mx-auto max-w-[1280px] px-6 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}

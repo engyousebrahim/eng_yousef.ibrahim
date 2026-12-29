@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MapProject, PlateStyle } from '../types/portfolio';
+import { useResolvedImage } from '../utils/mapImageStore';
 
 interface CartographicPlateProps {
   project: MapProject;
@@ -448,15 +449,21 @@ export function CartographicPlate({
   comparisonVariant,
   className = '',
 }: CartographicPlateProps) {
+  const rawSrc = imageSrc ?? project.thumbnail ?? project.image;
+  const resolvedSrc = useResolvedImage(rawSrc);
   const [failed, setFailed] = useState(false);
-  const src = imageSrc ?? project.thumbnail ?? project.image;
-  const shouldRenderImage = Boolean(src) && !failed;
+
+  useEffect(() => {
+    setFailed(false);
+  }, [rawSrc]);
+
+  const shouldRenderImage = Boolean(resolvedSrc) && !failed;
 
   return (
     <div className={`relative h-full w-full overflow-hidden bg-[#0A1221] ${className}`}>
       {shouldRenderImage ? (
         <img
-          src={src}
+          src={resolvedSrc}
           alt={`${project.title} — ${project.category}`}
           loading="lazy"
           decoding="async"

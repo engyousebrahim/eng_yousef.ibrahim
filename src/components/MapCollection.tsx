@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, LayoutGrid, Rows3, Search, X } from 'lucide-react';
+import { ArrowUpRight, FolderOpen, LayoutGrid, Rows3, Search, X } from 'lucide-react';
 import type { MapCategory, MapProject } from '../types/portfolio';
 import { MAP_CATEGORIES } from '../data/projects';
 import { useStudio } from '../context/StudioContext';
@@ -13,15 +13,24 @@ type ViewMode = 'grid' | 'editorial';
 interface MapCollectionProps {
   projects: MapProject[];
   onSelectProject: (project: MapProject) => void;
+  onOpenBulkImport?: () => void;
 }
 
-export function MapCollection({ projects, onSelectProject }: MapCollectionProps) {
+export function MapCollection({
+  projects,
+  onSelectProject,
+  onOpenBulkImport,
+}: MapCollectionProps) {
   const { lang, t } = useStudio();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<MapCategory | 'All'>('All');
   const [sortBy, setSortBy] = useState<SortOption>('plate');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [visibleCount, setVisibleCount] = useState(12);
+  const awaitingImagesCount = useMemo(
+    () => projects.filter((p) => !p.image).length,
+    [projects]
+  );
 
   const availableCategories = useMemo(() => {
     const present = new Set(projects.map((p) => p.category));
@@ -89,6 +98,24 @@ export function MapCollection({ projects, onSelectProject }: MapCollectionProps)
             {t.collection.desc}
           </p>
         </motion.div>
+
+        {awaitingImagesCount > 0 && onOpenBulkImport && (
+          <div className="mt-8 flex flex-col gap-3 rounded-xl border border-[var(--accent-secondary)]/35 bg-[var(--bg-surface)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+              {lang === 'ar'
+                ? `تم تجهيز ${projects.length} لوحة بأسماء خرائطك الفعلية — اضغط «رفع مجلد الخرائط» واختر Desktop\\map لربط كل الصور تلقائياً (أو اربط مستودع GitHub).`
+                : `${projects.length} plates are pre-indexed from your map list (${awaitingImagesCount} awaiting image files). Select your Desktop\\map folder or sync GitHub to populate every image automatically.`}
+            </p>
+            <button
+              type="button"
+              onClick={onOpenBulkImport}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--accent-contrast)] transition-opacity hover:opacity-90"
+            >
+              <FolderOpen className="h-4 w-4" />
+              <span>{lang === 'ar' ? 'رفع مجلد الخرائط' : 'Upload Map Folder'}</span>
+            </button>
+          </div>
+        )}
 
         {/* Toolbar */}
         <div className="mt-12 flex flex-col gap-4 border-y border-[var(--border-subtle)] py-4 md:flex-row md:items-center md:justify-between">

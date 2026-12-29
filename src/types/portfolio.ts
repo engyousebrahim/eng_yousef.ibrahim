@@ -68,6 +68,8 @@ export interface MapProject {
   plateStyle: PlateStyle;
   /** Optional direct video URL (.mp4/.webm) or YouTube/Vimeo link for animated project showcase */
   videoUrl?: string;
+  /** Original local filename used for automatic matching during bulk folder uploads */
+  sourceFileName?: string;
   /** True only for template slots awaiting an uploaded map */
   isTemplateSlot?: boolean;
 }
@@ -122,6 +124,8 @@ export interface ProfileInfo {
   manifesto: string;
   manifestoAr?: string;
   portraitImage?: string;
+  /** Optional direct MP4/WebM URL or local blob URL played full-bleed behind the Hero */
+  heroBgVideoUrl?: string;
   location?: string;
   biography: string[];
   biographyAr?: string[];

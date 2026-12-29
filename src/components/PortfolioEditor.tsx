@@ -16,6 +16,8 @@ import {
 import { useStudio } from '../context/StudioContext';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { MAP_CATEGORIES } from '../data/projects';
+import { saveMapImageFile } from '../utils/mapImageStore';
+import { BulkMapImporter } from './BulkMapImporter';
 import type { MapCategory, MapProject, PlateStyle } from '../types/portfolio';
 
 type EditorTab = 'profile' | 'maps' | 'videos' | 'backup';
@@ -163,9 +165,9 @@ export function PortfolioEditor({
     const file = e.target.files?.[0];
     if (!file || !selectedProject) return;
     try {
-      const dataUrl = await compressImageToDataUrl(file, 1400, 0.82);
+      const idbRef = await saveMapImageFile(`${selectedProject.id}-${field}`, file);
       updateProject(selectedProject.id, {
-        [field]: dataUrl,
+        [field]: idbRef,
         isTemplateSlot: false,
       });
       flash(lang === 'ar' ? 'تم رفع صورة الخريطة بنجاح' : 'Map image attached');
@@ -229,6 +231,19 @@ export function PortfolioEditor({
       url: blobUrl,
     });
     flash(lang === 'ar' ? 'تم تشغيل الفيديو في العرض الحركي' : 'Local video added for preview');
+    e.target.value = '';
+  };
+
+  const handleHeroBgVideoUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const blobUrl = URL.createObjectURL(file);
+    updateProfile({ heroBgVideoUrl: blobUrl });
+    flash(
+      lang === 'ar'
+        ? 'تم تشغيل الفيديو في خلفية الموقع الرئيسية!'
+        : 'Background video active behind Hero!'
+    );
     e.target.value = '';
   };
 
@@ -356,7 +371,9 @@ export function PortfolioEditor({
             <div className="flex-1 overflow-y-auto px-6 py-6">
               {tab === 'maps' && (
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between gap-3">
+                  <BulkMapImporter onComplete={(msg) => flash(msg)} />
+
+                  <div className="flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-5">
                     <div className="flex-1">
                       <label className={labelCls}>
                         {lang === 'ar' ? 'اختر لوحة للتعديل' : 'Select map plate'}
@@ -605,6 +622,77 @@ export function PortfolioEditor({
 
               {tab === 'videos' && (
                 <div className="space-y-6">
+                  {/* Full-bleed Hero Background Video */}
+                  <div className="rounded-xl border border-[var(--accent-secondary)]/35 bg-[var(--bg-alt)] p-5 space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                          {lang === 'ar'
+                            ? 'فيديو خلفية الموقع الرئيسية (Background Video)'
+                            : 'Full-Bleed Hero Background Video'}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
+                          {lang === 'ar'
+                            ? 'حط فيديو MP4 أو WebM من جهازك أو رابط مباشر عشان يشتغل في خلفية الهيرو تلقائياً. بدون رابط هيعرض الـ 4 فيديوهات الجيومكانية المدمجة.'
+                            : 'Drop any MP4/WebM file or direct link to play full-bleed behind the Hero. Leave empty to use the 4 built-in cinematic films.'}
+                        </p>
+                      </div>
+                      {profile.heroBgVideoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateProfile({ heroBgVideoUrl: undefined });
+                            flash(
+                              lang === 'ar'
+                                ? 'تم الرجوع للفيديوهات المدمجة'
+                                : 'Reverted to built-in background films'
+                            );
+                          }}
+                          className="shrink-0 rounded-md border border-red-500/30 px-2.5 py-1.5 text-[11px] font-medium text-red-400 hover:bg-red-500/10"
+                        >
+                          {lang === 'ar' ? 'إزالة' : 'Clear'}
+                        </button>
+                      )}
+                    </div>
+
+                    <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[var(--accent-secondary)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-primary)]/10">
+                      <Film className="h-4 w-4" />
+                      <span>
+                        {lang === 'ar'
+                          ? 'ارفع فيديو خلفية (MP4 / WebM)'
+                          : 'Upload Background Video (MP4 / WebM)'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="video/mp4,video/webm"
+                        className="hidden"
+                        onChange={handleHeroBgVideoUpload}
+                      />
+                    </label>
+
+                    <div>
+                      <label className={labelCls}>
+                        {lang === 'ar'
+                          ? 'أو رابط MP4 / WebM مباشر للخلفية'
+                          : 'Or direct MP4 / WebM background URL'}
+                      </label>
+                      <input
+                        value={
+                          profile.heroBgVideoUrl?.startsWith('blob:')
+                            ? ''
+                            : profile.heroBgVideoUrl ?? ''
+                        }
+                        onChange={(e) =>
+                          updateProfile({
+                            heroBgVideoUrl: e.target.value.trim() || undefined,
+                          })
+                        }
+                        placeholder="https://.../earth-flyover.mp4"
+                        className={inputCls}
+                      />
+                    </div>
+                  </div>
+
                   <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-alt)] p-5 space-y-4">
                     <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
                       {lang === 'ar'

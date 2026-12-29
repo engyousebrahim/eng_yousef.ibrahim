@@ -20,6 +20,7 @@ import { StudioDock } from './components/StudioDock';
 import { CommandPalette } from './components/CommandPalette';
 import { PortfolioEditor } from './components/PortfolioEditor';
 import { ProjectDetailModal } from './components/ProjectDetailModal';
+import { CursorAura } from './components/CursorAura';
 
 const SECTION_IDS: NavSectionId[] = ['home', 'maps', 'categories', 'about', 'contact'];
 
@@ -136,6 +137,7 @@ function PortfolioShell() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-300">
+        <CursorAura />
         <GeoLoader />
         <ScrollProgress />
         <Navbar activeSection={activeSection} onNavigate={handleNavigate} />
@@ -169,6 +171,7 @@ function PortfolioShell() {
           <MapCollection
             projects={projects}
             onSelectProject={handleSelectProject}
+            onOpenBulkImport={() => openEditor('maps')}
           />
 
           <AboutSection />

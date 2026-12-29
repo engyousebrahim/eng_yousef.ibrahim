@@ -94,22 +94,31 @@ export function SkillsShowcase() {
 
       <motion.div layout className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
-          {visible.map((tool) => {
+          {visible.map((tool, idx) => {
             const Icon = tool.icon;
             return (
               <motion.div
                 key={tool.name}
                 layout
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{
+                  duration: 0.36,
+                  delay: Math.min(idx * 0.04, 0.28),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="group"
               >
                 <SpotlightCard className="h-full rounded-xl">
-                  <div className="flex h-full items-start gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--accent-secondary)]">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--accent-secondary)]">
+                  <div className="flex h-full items-start gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors duration-300 group-hover:border-[var(--accent-secondary)]/60">
+                    <motion.div
+                      whileHover={{ rotate: -6, scale: 1.08 }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 20 }}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--accent-secondary)] transition-colors group-hover:bg-[var(--accent-primary)] group-hover:text-[var(--accent-contrast)]"
+                    >
                       <Icon className="h-4 w-4" />
-                    </div>
+                    </motion.div>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[var(--ink-primary)]">
                         {tool.name}

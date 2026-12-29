@@ -8,9 +8,10 @@ import {
 } from 'react';
 import { PROFILE_INFO } from '../data/profile';
 import { MAP_PROJECTS } from '../data/projects';
+import { clearMapImageStore } from '../utils/mapImageStore';
 import type { MapProject, ProfileInfo, ShowreelVideo } from '../types/portfolio';
 
-const STORAGE_KEY = 'yousef-gis-portfolio-data-v2';
+const STORAGE_KEY = 'yousef-gis-portfolio-data-v3';
 
 interface PersistedState {
   profile: ProfileInfo;
@@ -75,6 +76,8 @@ interface PortfolioDataContextValue {
   updateProfile: (patch: Partial<ProfileInfo>) => void;
   addProject: (project: MapProject) => void;
   updateProject: (id: string, patch: Partial<MapProject>) => void;
+  bulkUpsertProjects: (incoming: MapProject[], replaceTemplates?: boolean) => void;
+  replaceAllProjects: (incoming: MapProject[]) => void;
   deleteProject: (id: string) => void;
   addVideo: (video: Omit<ShowreelVideo, 'id' | 'kind'> & { id?: string }) => void;
   deleteVideo: (id: string) => void;
@@ -92,7 +95,9 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const serializable: PersistedState = {
-        profile: state.profile,
+        profile: state.profile.heroBgVideoUrl?.startsWith('blob:')
+          ? { ...state.profile, heroBgVideoUrl: undefined }
+          : state.profile,
         projects: state.projects,
         // Skip ephemeral blob URLs during persistence so reloads stay clean
         videos: state.videos.filter((v) => !v.url.startsWith('blob:')),
@@ -143,6 +148,38 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({
       ...prev,
       projects: prev.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+    }));
+  }, []);
+
+  const bulkUpsertProjects = useCallback(
+    (incoming: MapProject[], replaceTemplates = false) => {
+      setState((prev) => {
+        const base = replaceTemplates
+          ? prev.projects.filter((p) => !p.isTemplateSlot)
+          : [...prev.projects];
+        const byId = new Map(base.map((p) => [p.id, p]));
+        for (const item of incoming) {
+          byId.set(item.id, item);
+        }
+        const merged = Array.from(byId.values()).sort((a, b) => {
+          const aHasImg = Boolean(a.image);
+          const bHasImg = Boolean(b.image);
+          if (aHasImg !== bHasImg) return aHasImg ? -1 : 1;
+          return Number(a.plateNumber) - Number(b.plateNumber);
+        });
+        return {
+          ...prev,
+          projects: merged,
+        };
+      });
+    },
+    []
+  );
+
+  const replaceAllProjects = useCallback((incoming: MapProject[]) => {
+    setState((prev) => ({
+      ...prev,
+      projects: incoming,
     }));
   }, []);
 
@@ -256,6 +293,7 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
 
   const resetAll = useCallback(() => {
     window.localStorage.removeItem(STORAGE_KEY);
+    void clearMapImageStore();
     setState({ profile: PROFILE_INFO, projects: MAP_PROJECTS, videos: [] });
     setStorageWarning(null);
   }, []);
@@ -270,6 +308,8 @@ export function PortfolioDataProvider({ children }: { children: ReactNode }) {
         updateProfile,
         addProject,
         updateProject,
+        bulkUpsertProjects,
+        replaceAllProjects,
         deleteProject,
         addVideo,
         deleteVideo,

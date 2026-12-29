@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { Compass, Cpu, Expand, Layers, Satellite, X } from 'lucide-react';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 import { useStudio } from '../context/StudioContext';
@@ -7,6 +7,7 @@ import { GeoLogo } from './GeoLogo';
 import { SpotlightCard } from './SpotlightCard';
 import { AutomationPipeline } from './AutomationPipeline';
 import { SkillsShowcase } from './SkillsShowcase';
+import { SectionAmbientCanvas } from './SectionAmbientCanvas';
 
 const PILLARS = [
   {
@@ -74,6 +75,14 @@ export function AboutSection() {
   const { lang, t } = useStudio();
   const { profile } = usePortfolioData();
   const [lightboxMedia, setLightboxMedia] = useState<{ src: string; alt: string } | null>(null);
+  const portraitWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const { scrollYProgress: portraitScroll } = useScroll({
+    target: portraitWrapRef,
+    offset: ['start end', 'end start'],
+  });
+  const portraitImgScale = useTransform(portraitScroll, [0, 0.5, 1], [1.08, 1.01, 1.05]);
+  const portraitImgY = useTransform(portraitScroll, [0, 1], ['-3%', '3%']);
 
   const displayName = lang === 'ar' ? profile.fullNameAr || t.name : profile.fullName || t.name;
   const displayRole = lang === 'ar' ? profile.titleAr || t.role : profile.title || t.role;
@@ -97,9 +106,19 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-24 lg:py-32"
+      className="relative overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-24 lg:py-32"
     >
-      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+      <SectionAmbientCanvas variant="contours" />
+      {/* Subtle ambient aurora wash */}
+      <div
+        aria-hidden="true"
+        className="animate-aurora pointer-events-none absolute -left-28 top-24 h-[440px] w-[440px] rounded-full blur-[125px]"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(var(--accent-rgb), 0.14) 0%, transparent 72%)',
+        }}
+      />
+      <div className="relative z-10 mx-auto max-w-[1280px] px-6 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -128,10 +147,11 @@ export function AboutSection() {
         {/* Elevated Editorial Magazine Portrait + Bio Split */}
         <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-stretch lg:gap-14">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            ref={portraitWrapRef}
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col lg:col-span-5"
           >
             <button
@@ -143,43 +163,50 @@ export function AboutSection() {
                   alt: `${displayName} — ${displayRole}`,
                 })
               }
-              className="group relative flex h-full min-h-[390px] w-full flex-col justify-end overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#020408] text-start shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+              className="group relative flex h-full min-h-[410px] w-full flex-col justify-end overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#020408] text-start shadow-[0_28px_80px_rgba(0,0,0,0.48)] transition-colors duration-300 hover:border-[var(--accent-secondary)]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
             >
               {profile.portraitImage && (
-                <img
+                <motion.img
+                  style={{ scale: portraitImgScale, y: portraitImgY }}
                   src={profile.portraitImage}
                   alt={`${displayName} — ${displayRole}`}
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="absolute inset-0 h-full w-full object-cover object-[76%_24%] contrast-[1.06] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045]"
+                  className="absolute inset-0 h-full w-full object-cover object-[76%_24%] contrast-[1.07] will-change-transform"
                 />
               )}
 
-              {/* Corner neatline crosshair accents */}
-              <span aria-hidden="true" className="pointer-events-none absolute left-4 top-4 h-4 w-4 border-l border-t border-[var(--accent-secondary)]/70" />
-              <span aria-hidden="true" className="pointer-events-none absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white opacity-80 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+              {/* Smooth glass light sweep crossing portrait on hover */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/14 to-transparent transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-full"
+              />
+
+              {/* Precision corner registration ticks */}
+              <span aria-hidden="true" className="pointer-events-none absolute left-4 top-4 h-5 w-5 border-l-2 border-t-2 border-[var(--accent-secondary)]/75 transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+              <span aria-hidden="true" className="pointer-events-none absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white opacity-85 backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:opacity-100">
                 <Expand className="h-3.5 w-3.5" />
               </span>
 
-              {/* Floating museum caption plate over smooth scrim */}
-              <div className="relative z-10 w-full bg-gradient-to-t from-black/92 via-black/62 to-transparent px-6 pb-6 pt-24">
+              {/* Museum glass caption plate over soft gradient scrim */}
+              <div className="relative z-10 w-full bg-gradient-to-t from-black/94 via-black/62 to-transparent px-6 pb-6 pt-28">
                 <p className="font-mono text-[11px] tracking-wide text-[#20D8E8]">
                   {lang === 'ar' ? 'مهندس مساحة · GIS & Remote Sensing' : 'Surveying Engineer · GeoAI'}
                 </p>
-                <p className="mt-1.5 text-xl font-semibold tracking-tight text-white">
+                <p className="mt-1.5 text-2xl font-semibold tracking-tight text-white">
                   {displayName}
                 </p>
-                <p className="mt-0.5 text-xs text-white/75">{displayRole}</p>
+                <p className="mt-1 text-xs text-white/75">{displayRole}</p>
               </div>
             </button>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={{ duration: 0.72, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col justify-between gap-8 lg:col-span-7"
           >
             <div>
@@ -189,7 +216,15 @@ export function AboutSection() {
 
               <div className="mt-6 max-w-2xl space-y-4 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
                 {bioList.map((paragraph, i) => (
-                  <p key={i}>{paragraph}</p>
+                  <motion.p
+                    key={i}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.55, delay: 0.14 + i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    {paragraph}
+                  </motion.p>
                 ))}
               </div>
             </div>
@@ -200,10 +235,17 @@ export function AboutSection() {
                   {t.about.focusTitle}
                 </h3>
                 <ul className="mt-4 divide-y divide-[var(--border-subtle)] text-sm text-[var(--ink-secondary)]">
-                  {profile.expertise.map((item) => (
-                    <li key={item} className="py-2.5">
+                  {profile.expertise.map((item, idx) => (
+                    <motion.li
+                      key={item}
+                      initial={{ opacity: 0, x: lang === 'ar' ? 12 : -12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.42, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                      className="py-2.5 transition-colors hover:text-[var(--ink-primary)]"
+                    >
                       {item}
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
               </div>
@@ -213,10 +255,17 @@ export function AboutSection() {
                   {t.about.stackTitle}
                 </h3>
                 <ul className="mt-4 divide-y divide-[var(--border-subtle)] text-sm text-[var(--ink-secondary)]">
-                  {profile.software.map((tool) => (
-                    <li key={tool} className="py-2.5">
+                  {profile.software.map((tool, idx) => (
+                    <motion.li
+                      key={tool}
+                      initial={{ opacity: 0, x: lang === 'ar' ? 12 : -12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.42, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                      className="py-2.5 transition-colors hover:text-[var(--ink-primary)]"
+                    >
                       {tool}
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
               </div>
@@ -231,14 +280,21 @@ export function AboutSection() {
             return (
               <motion.div
                 key={pillar.titleEn}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{ duration: 0.58, delay: idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                className="group"
               >
                 <SpotlightCard className="h-full rounded-xl">
-                  <div className="flex h-full flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-colors hover:border-[var(--accent-secondary)]">
-                    <Icon className="h-5 w-5 text-[var(--accent-secondary)]" />
+                  <div className="flex h-full flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-colors duration-300 group-hover:border-[var(--accent-secondary)]/65">
+                    <motion.div
+                      whileHover={{ rotate: 8, scale: 1.12 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 18 }}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--accent-secondary)] transition-colors group-hover:bg-[var(--accent-primary)] group-hover:text-[var(--accent-contrast)]"
+                    >
+                      <Icon className="h-5 w-5" />
+                    </motion.div>
                     <h3 className="mt-5 text-base font-semibold text-[var(--ink-primary)]">
                       {lang === 'ar' ? pillar.titleAr : pillar.titleEn}
                     </h3>
@@ -289,7 +345,9 @@ export function AboutSection() {
                   whileInView={{ scaleX: 1 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.7, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-x-0 top-0 h-[1.5px] origin-left bg-gradient-to-r from-[var(--accent-secondary)] to-[var(--border-subtle)]"
+                  className={`absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-[var(--accent-secondary)] to-[var(--border-subtle)] ${
+                    lang === 'ar' ? 'origin-right' : 'origin-left'
+                  }`}
                 />
                 <p className="font-mono text-xs tabular-nums text-[var(--accent-secondary)]">
                   {item.step}
@@ -313,8 +371,12 @@ export function AboutSection() {
             </h3>
             <div className="mt-6 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
               {profile.experience.map((item, idx) => (
-                <div
+                <motion.div
                   key={`${item.role}-${idx}`}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.48, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
                   className="grid grid-cols-1 gap-2 py-6 sm:grid-cols-12 sm:gap-6"
                 >
                   <p className="font-mono text-xs tabular-nums text-[var(--ink-muted)] sm:col-span-4">
@@ -331,7 +393,7 @@ export function AboutSection() {
                       {item.summary}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -342,7 +404,14 @@ export function AboutSection() {
             </h3>
             <div className="mt-6 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
               {profile.achievements.map((item, idx) => (
-                <div key={`${item.title}-${idx}`} className="py-6">
+                <motion.div
+                  key={`${item.title}-${idx}`}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.48, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  className="py-6"
+                >
                   <p className="font-mono text-xs tabular-nums text-[var(--ink-muted)]">
                     {item.year}
                   </p>
@@ -352,14 +421,14 @@ export function AboutSection() {
                   <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-muted)]">
                     {item.context}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Click-to-Enlarge Lightbox for Portrait & GeoAI Banner */}
+      {/* Click-to-Enlarge Portrait Lightbox */}
       <AnimatePresence>
         {lightboxMedia && (
           <motion.div
