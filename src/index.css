@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Cairo", system-ui, -apple-system, sans-serif;
+  --font-arabic: "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: "Fraunces", "Cairo", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ==========================================================================
+   4 Curated Cartographic Color Themes
+   ========================================================================== */
+
+:root,
+[data-theme="navy"] {
+  --bg-canvas: #080f1c;
+  --bg-alt: #0b1323;
+  --bg-surface: #0d1526;
+  --bg-elevated: #111b30;
+  --bg-nav: rgba(8, 15, 28, 0.9);
+  --border-subtle: rgba(244, 247, 251, 0.08);
+  --border-strong: rgba(244, 247, 251, 0.16);
+  --ink-primary: #f4f7fb;
+  --ink-secondary: #c6d0de;
+  --ink-muted: #9aa7b8;
+  --accent-primary: #2878ff;
+  --accent-primary-hover: #1e68e6;
+  --accent-secondary: #20d8e8;
+  --accent-contrast: #f4f7fb;
+  --accent-rgb: 40, 120, 255;
+  --accent2-rgb: 32, 216, 232;
+  --ink-rgb: 244, 247, 251;
+}
+
+[data-theme="emerald"] {
+  --bg-canvas: #06120d;
+  --bg-alt: #081811;
+  --bg-surface: #0b1f16;
+  --bg-elevated: #10291e;
+  --bg-nav: rgba(6, 18, 13, 0.9);
+  --border-subtle: rgba(235, 252, 244, 0.09);
+  --border-strong: rgba(235, 252, 244, 0.18);
+  --ink-primary: #effaf4;
+  --ink-secondary: #c2dfd0;
+  --ink-muted: #8fb19f;
+  --accent-primary: #10c982;
+  --accent-primary-hover: #0eb072;
+  --accent-secondary: #4be8b0;
+  --accent-contrast: #04150e;
+  --accent-rgb: 16, 201, 130;
+  --accent2-rgb: 75, 232, 176;
+  --ink-rgb: 239, 250, 244;
+}
+
+[data-theme="amber"] {
+  --bg-canvas: #0c0a08;
+  --bg-alt: #120f0c;
+  --bg-surface: #17130f;
+  --bg-elevated: #1e1914;
+  --bg-nav: rgba(12, 10, 8, 0.9);
+  --border-subtle: rgba(247, 242, 234, 0.09);
+  --border-strong: rgba(247, 242, 234, 0.18);
+  --ink-primary: #f7f2ea;
+  --ink-secondary: #d7cdc0;
+  --ink-muted: #a69a8a;
+  --accent-primary: #e59b25;
+  --accent-primary-hover: #cf891b;
+  --accent-secondary: #ffbe5c;
+  --accent-contrast: #120d06;
+  --accent-rgb: 229, 155, 37;
+  --accent2-rgb: 255, 190, 92;
+  --ink-rgb: 247, 242, 234;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f3f6fb;
+  --bg-alt: #eaf0f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafd;
+  --bg-nav: rgba(243, 246, 251, 0.92);
+  --border-subtle: rgba(11, 19, 35, 0.09);
+  --border-strong: rgba(11, 19, 35, 0.18);
+  --ink-primary: #0b1323;
+  --ink-secondary: #28354c;
+  --ink-muted: #52627b;
+  --accent-primary: #1d5fd6;
+  --accent-primary-hover: #174eb5;
+  --accent-secondary: #0891b2;
+  --accent-contrast: #ffffff;
+  --accent-rgb: 29, 95, 214;
+  --accent2-rgb: 8, 145, 178;
+  --ink-rgb: 11, 19, 35;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+
+  html[lang="ar"] {
+    font-family: var(--font-arabic);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: clip;
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(var(--ink-rgb), 0.2);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(var(--ink-rgb), 0.36);
+  }
+}
+
+/* Smooth theme utility classes */
+.bg-canvas {
+  background-color: var(--bg-canvas);
+}
+.bg-alt {
+  background-color: var(--bg-alt);
+}
+.bg-surface {
+  background-color: var(--bg-surface);
+}
+.bg-elevated {
+  background-color: var(--bg-elevated);
+}
+.text-ink {
+  color: var(--ink-primary);
+}
+.text-ink-secondary {
+  color: var(--ink-secondary);
+}
+.text-ink-muted {
+  color: var(--ink-muted);
+}
+.border-subtle {
+  border-color: var(--border-subtle);
+}
+.border-strong {
+  border-color: var(--border-strong);
+}
+.bg-accent {
+  background-color: var(--accent-primary);
+  color: var(--accent-contrast);
+}
+.bg-accent:hover {
+  background-color: var(--accent-primary-hover);
+}
+.text-accent {
+  color: var(--accent-primary);
+}
+.text-accent2 {
+  color: var(--accent-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
